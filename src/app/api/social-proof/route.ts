@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300; // 5 min — pas besoin de temps réel pour le social proof
 
 export async function GET() {
   try {

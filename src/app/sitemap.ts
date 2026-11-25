@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { sql } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400; // 24h — les crawlers frappent souvent ce fichier
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://silviostore.com";
