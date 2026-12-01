@@ -120,7 +120,8 @@ const websiteJsonLd = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const marketing = await getSetting("marketing");
   return (
     <html lang="fr">
       <head>
@@ -143,7 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartToast />
         <BackToTop />
         <CompareBar />
-        <MarketingProvider />
+        <MarketingProvider settings={marketing} />
       </body>
     </html>
   );

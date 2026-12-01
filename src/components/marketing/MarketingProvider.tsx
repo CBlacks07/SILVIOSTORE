@@ -6,27 +6,23 @@ import { WelcomePopup } from "./WelcomePopup";
 import { ExitIntentPopup } from "./ExitIntentPopup";
 import { CartReminderPopup } from "./CartReminderPopup";
 
-export function MarketingProvider() {
-  const [settings, setSettings] = useState<MarketingSettings | null>(null);
+/** Le réglage arrive avec la page (voir layout) : aucun appel supplémentaire à chaque visite. */
+export function MarketingProvider({ settings }: { settings: MarketingSettings | null }) {
+  // Les fenêtres lisent le navigateur (stockage local, défilement) : elles n'apparaissent qu'une fois la page montée.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  useEffect(() => {
-    fetch("/api/admin/settings/marketing")
-      .then((r) => r.json())
-      .then((data) => setSettings(data))
-      .catch(() => {});
-  }, []);
-
-  if (!settings) return null;
+  if (!mounted || !settings) return null;
 
   return (
     <>
-      {settings.welcome_popup.enabled && (
+      {settings.welcome_popup?.enabled && (
         <WelcomePopup config={settings.welcome_popup} />
       )}
-      {settings.exit_intent.enabled && (
+      {settings.exit_intent?.enabled && (
         <ExitIntentPopup config={settings.exit_intent} />
       )}
-      {settings.cart_reminder.enabled && (
+      {settings.cart_reminder?.enabled && (
         <CartReminderPopup config={settings.cart_reminder} />
       )}
     </>

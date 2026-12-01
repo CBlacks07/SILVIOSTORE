@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { sendNewsletterWelcome } from "@/lib/email";
 import { getSetting } from "@/lib/settings";
+import { rateLimit, getIp } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
+  // Cette route envoie un e-mail à une adresse choisie par l'appelant : elle doit être limitée.
+  if (!rateLimit(`newsletter:${getIp(req)}`, 3, 10 * 60 * 1000)) {
+    return NextResponse.json({ ok: false, error: "Trop de demandes. Réessayez dans 10 minutes." }, { status: 429 });
+  }
+
   try {
     const { email, source } = await req.json();
     if (!email || typeof email !== "string") {
@@ -11,24 +17,28 @@ export async function POST(req: Request) {
     }
     const emailTrimmed = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(emailTrimmed)) {
+    if (emailTrimmed.length > 200 || !emailRegex.test(emailTrimmed)) {
       return NextResponse.json({ ok: false, error: "Email invalide" }, { status: 400 });
     }
 
-    await sql`
+    const added = await sql`
       INSERT INTO newsletter_emails (email, source)
-      VALUES (${emailTrimmed}, ${source || "welcome_popup"})
+      VALUES (${emailTrimmed}, ${String(source || "welcome_popup").slice(0, 50)})
       ON CONFLICT (email) DO NOTHING
+      RETURNING email
     `;
 
-    // Send welcome email (best-effort)
-    try {
-      const marketing = await getSetting("marketing");
-      await sendNewsletterWelcome(emailTrimmed, marketing.welcome_popup.promo_code);
-    } catch {}
+    // Bienvenue envoyée à la première inscription seulement (au mieux) : jamais en boucle à la même adresse.
+    if (added.length) {
+      try {
+        const marketing = await getSetting("marketing");
+        await sendNewsletterWelcome(emailTrimmed, marketing.welcome_popup.promo_code);
+      } catch {}
+    }
 
     return NextResponse.json({ ok: true });
   } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
+    console.error("newsletter error", e);
+    return NextResponse.json({ ok: false, error: "Erreur interne" }, { status: 500 });
   }
 }

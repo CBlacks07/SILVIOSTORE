@@ -6,6 +6,7 @@ import { validatePromotion } from "@/lib/promotions";
 import { COUNTRY_TO_ISO, createFedaPayCheckout } from "@/lib/fedapay";
 import { rateLimit, getIp } from "@/lib/rateLimit";
 import type { CartItem } from "@/lib/types";
+import { refreshHome } from "@/lib/storefront";
 
 const COUNTRY_DIAL_CODE: Record<string, string> = {
   Togo: "+228",
@@ -242,6 +243,7 @@ export async function POST(req: Request) {
 
     await sql`update orders set payment_reference = ${String(fp.transactionId)} where id = ${orderId}`;
 
+    refreshHome();
     return NextResponse.json({ paymentUrl: fp.paymentUrl, reference });
   } catch (e: any) {
     console.error("checkout error", e);

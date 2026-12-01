@@ -5,6 +5,13 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/store/cart";
 
 const AUTH_EVENT_KEY = "silvio-auth:event";
+const CHECKED_KEY = "silvio-auth:checked";
+
+/** Vrai si ce navigateur peut avoir une session : repère présent, ou jamais encore vérifié. */
+function mayBeSignedIn(): boolean {
+  if (document.cookie.split("; ").some((c) => c.startsWith("silvio_auth="))) return true;
+  try { return !localStorage.getItem(CHECKED_KEY); } catch { return true; }
+}
 
 export function AuthSync() {
   const router = useRouter();
@@ -14,11 +21,13 @@ export function AuthSync() {
     let alive = true;
 
     async function syncSession() {
+      if (!mayBeSignedIn()) { setOwner("guest"); return; }
       try {
         const res = await fetch("/api/auth/session", { cache: "no-store" });
         if (!res.ok || !alive) return;
         const data = await res.json();
         setOwner(data?.userId || "guest");
+        try { localStorage.setItem(CHECKED_KEY, "1"); } catch {}
       } catch {}
     }
 

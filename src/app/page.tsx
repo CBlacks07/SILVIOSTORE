@@ -26,7 +26,7 @@ const BrandLogo      = lazy(() => import("@/components/home/BrandLogo").then(m =
 const WhySilvioStore = lazy(() => import("@/components/home/WhySilvioStore").then(m => ({ default: m.WhySilvioStore })), { ssr: false, loading: () => <div className="h-40 rounded-2xl skeleton-shimmer" /> });
 const Testimonials   = lazy(() => import("@/components/home/Testimonials").then(m => ({ default: m.Testimonials })), { ssr: false, loading: () => <div className="h-40 rounded-2xl skeleton-shimmer" /> });
 
-export const revalidate = 60;
+export const revalidate = 3600; // rafraîchi aussi à chaque changement : voir lib/storefront.ts
 
 export default async function HomePage() {
   const [featured, categories, hero, cta, topBanners, brands, features, testimonials, midBanners] = await Promise.all([

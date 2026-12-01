@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { sql } from "@/lib/db";
 
 const COOKIE_NAME = "silvio_session";
+/** Repère sans valeur secrète, lisible par la page : sans lui, inutile de demander au serveur qui est connecté. */
+export const AUTH_MARKER = "silvio_auth";
 const MAX_AGE_CUSTOMER = 60 * 60 * 24 * 7;  // 7 jours pour les clients
 const MAX_AGE_ADMIN    = 60 * 60 * 8;        // 8 heures pour les admins
 const MAX_AGE_SECONDS  = MAX_AGE_CUSTOMER;   // défaut fallback
@@ -42,6 +44,7 @@ export async function verifySession(token: string): Promise<{ sub: string; role:
 
 export async function setSessionCookie(token: string, role: "admin" | "customer" = "customer") {
   const age = role === "admin" ? MAX_AGE_ADMIN : MAX_AGE_CUSTOMER;
+  setAuthMarker(role);
   cookies().set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -51,8 +54,19 @@ export async function setSessionCookie(token: string, role: "admin" | "customer"
   });
 }
 
+export function setAuthMarker(role: "admin" | "customer") {
+  cookies().set(AUTH_MARKER, "1", {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: role === "admin" ? MAX_AGE_ADMIN : MAX_AGE_CUSTOMER
+  });
+}
+
 export async function clearSessionCookie() {
   cookies().delete(COOKIE_NAME);
+  cookies().delete(AUTH_MARKER);
 }
 
 export async function getCurrentUser(): Promise<SessionUser | null> {

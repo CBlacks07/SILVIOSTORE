@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { getFedaPayTransaction } from "@/lib/fedapay";
 import { sendOrderConfirmation } from "@/lib/email";
+import { refreshHome } from "@/lib/storefront";
 
 export async function POST(req: Request) {
   // Read raw body
@@ -196,6 +197,7 @@ export async function POST(req: Request) {
       });
     }
 
+    refreshHome();
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     console.error("fedapay webhook error", e);
