@@ -1,7 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 type Product = {
@@ -15,14 +17,59 @@ type Product = {
 };
 
 export function SelectionStrip({ products }: { products: Product[] }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   if (!products.length) return null;
+
+  const scroll = (dir: 1 | -1) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 280, behavior: "smooth" });
+  };
 
   return (
     <div style={{ position: "relative" }}>
-      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 48, background: "linear-gradient(to right, #faf8f5, transparent)", zIndex: 1, pointerEvents: "none" }} />
-      <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 48, background: "linear-gradient(to left,  #faf8f5, transparent)", zIndex: 1, pointerEvents: "none" }} />
+      {/* Fade edges */}
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 16, width: 48, background: "linear-gradient(to right, #faf8f5, transparent)", zIndex: 2, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", right: 0, top: 0, bottom: 16, width: 48, background: "linear-gradient(to left, #faf8f5, transparent)", zIndex: 2, pointerEvents: "none" }} />
+
+      {/* Nav arrows */}
+      <button
+        onClick={() => scroll(-1)}
+        aria-label="Précédent"
+        style={{
+          position: "absolute", left: -16, top: "50%", transform: "translateY(-60%)",
+          zIndex: 3, width: 36, height: 36, borderRadius: "50%",
+          background: "#fff", border: "1.5px solid rgba(217,119,6,0.25)",
+          boxShadow: "0 2px 10px rgba(0,0,0,0.10)", cursor: "pointer",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          color: "#1a1008", transition: "all 0.18s ease",
+        }}
+        onMouseOver={e => { (e.currentTarget as HTMLElement).style.borderColor = "#d97706"; (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 16px rgba(217,119,6,0.18)"; }}
+        onMouseOut={e => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(217,119,6,0.25)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 10px rgba(0,0,0,0.10)"; }}
+      >
+        <ChevronLeft size={16} strokeWidth={2.5} />
+      </button>
+      <button
+        onClick={() => scroll(1)}
+        aria-label="Suivant"
+        style={{
+          position: "absolute", right: -16, top: "50%", transform: "translateY(-60%)",
+          zIndex: 3, width: 36, height: 36, borderRadius: "50%",
+          background: "#fff", border: "1.5px solid rgba(217,119,6,0.25)",
+          boxShadow: "0 2px 10px rgba(0,0,0,0.10)", cursor: "pointer",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          color: "#1a1008", transition: "all 0.18s ease",
+        }}
+        onMouseOver={e => { (e.currentTarget as HTMLElement).style.borderColor = "#d97706"; (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 16px rgba(217,119,6,0.18)"; }}
+        onMouseOut={e => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(217,119,6,0.25)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 10px rgba(0,0,0,0.10)"; }}
+      >
+        <ChevronRight size={16} strokeWidth={2.5} />
+      </button>
+
       <style>{`.feat-scroll::-webkit-scrollbar{display:none}`}</style>
       <div
+        ref={scrollRef}
         className="feat-scroll"
         style={{
           display: "flex",
@@ -31,7 +78,7 @@ export function SelectionStrip({ products }: { products: Product[] }) {
           scrollbarWidth: "none",
           scrollSnapType: "x mandatory",
           WebkitOverflowScrolling: "touch" as any,
-          padding: "6px 48px 16px",
+          padding: "6px 24px 16px",
         }}
       >
         {products.map((p, i) => {
@@ -116,7 +163,33 @@ export function SelectionStrip({ products }: { products: Product[] }) {
             </Link>
           );
         })}
+
+        {/* "Voir tout" card */}
+        <Link
+          href="/catalogue"
+          style={{
+            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+            flexShrink: 0, width: "clamp(130px,14vw,160px)", scrollSnapAlign: "start",
+            borderRadius: 10, border: "1.5px dashed rgba(217,119,6,0.30)",
+            textDecoration: "none", gap: 10, color: "#d97706",
+            transition: "border-color 0.2s, background 0.2s",
+          }}
+          onMouseOver={e => { (e.currentTarget as HTMLElement).style.borderColor = "#d97706"; (e.currentTarget as HTMLElement).style.background = "rgba(217,119,6,0.04)"; }}
+          onMouseOut={e => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(217,119,6,0.30)"; (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+        >
+          <div style={{ width: 40, height: 40, borderRadius: "50%", border: "1.5px solid rgba(217,119,6,0.4)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <ChevronRight size={18} />
+          </div>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", textAlign: "center", padding: "0 12px" }}>
+            Tout le catalogue
+          </span>
+        </Link>
       </div>
+
+      {/* Scroll hint — mobile only */}
+      <p style={{ textAlign: "center", fontSize: 10, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(26,16,8,0.35)", margin: "0 0 4px" }}>
+        Glisser pour voir plus &nbsp;→
+      </p>
     </div>
   );
 }
