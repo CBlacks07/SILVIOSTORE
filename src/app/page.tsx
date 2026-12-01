@@ -58,53 +58,15 @@ export default async function HomePage() {
       <Hero hero={hero} extraImages={heroExtraImages} />
       <MarqueeStrip />
 
-      {features?.enabled && (
-        <Reveal as="section" className="container-page py-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          {(features.items || []).map((item: any) => {
-            const Icon = ICON_MAP[item.icon] || Package;
-            return (
-              <div key={item.title} className="card card-hover px-4 py-3 flex items-center gap-3" style={{ borderColor: "rgba(217,119,6,0.15)" }}>
-                <div className="rounded-lg bg-gradient-to-br from-accent/15 to-accent/5 p-2 text-accent ring-1 ring-accent/15 shrink-0">
-                  <Icon className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-brand-950 text-sm">{item.title}</p>
-                  <p className="text-xs text-brand-600 truncate">{item.text}</p>
-                </div>
-              </div>
-            );
-          })}
-        </Reveal>
-      )}
-
-      {/* Bannières admin */}
-      {topBanners.filter(b => b.image_url || b.title).length > 0 && (
-        <BannerSlider banners={topBanners.filter(b => b.image_url || b.title)} />
-      )}
-
-      <section className="container-page py-14">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-accent mb-2">Catalogue</p>
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-brand-950 tracking-tight">Nos catégories</h2>
+      {/* ── 01 · SÉLECTION ── */}
+      <Reveal as="section" className="container-page" style={{ paddingTop: "clamp(56px,8vw,88px)", paddingBottom: "clamp(56px,8vw,88px)" }}>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: "clamp(14px,2.5vw,22px)", marginBottom: "clamp(32px,5vw,48px)" }}>
+          <span style={{ fontFamily: "Georgia,serif", fontSize: "clamp(60px,10vw,100px)", fontWeight: 900, color: "transparent", WebkitTextStroke: "1.5px rgba(217,119,6,0.18)", lineHeight: 0.85, letterSpacing: "-0.04em", flexShrink: 0, userSelect: "none" }} aria-hidden>01</span>
+          <div style={{ flex: 1 }}>
+            <p style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "0.28em", textTransform: "uppercase", color: "#d97706", margin: "0 0 6px" }}>Sélection</p>
+            <h2 style={{ fontFamily: "Georgia,'Times New Roman',serif", fontSize: "clamp(22px,3.5vw,44px)", fontWeight: 700, letterSpacing: "-0.02em", color: "#1a1008", margin: 0, lineHeight: 1.1 }}>Notre sélection du moment</h2>
           </div>
-          <Link href="/catalogue" className="hidden sm:inline-flex btn-hero-outline">
-            Tout voir
-          </Link>
-        </div>
-        <CategoriesMarquee categories={categories} />
-      </section>
-
-      <Reveal as="section" className="container-page py-14">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-accent mb-2">Sélection</p>
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-brand-950 tracking-tight">Notre sélection du moment</h2>
-            <p className="mt-1 text-sm text-brand-600">Luxe, tendance et protection — les pièces que nos clients adorent.</p>
-          </div>
-          <Link href="/catalogue" className="hidden sm:inline-flex btn-hero-outline">
-            Voir tout
-          </Link>
+          <Link href="/catalogue" className="hidden sm:inline-flex btn-hero-outline" style={{ flexShrink: 0 }}>Tout voir</Link>
         </div>
         {featured.length === 0 ? (
           <div className="card p-10 text-center text-sm text-brand-500">
@@ -115,20 +77,67 @@ export default async function HomePage() {
         )}
       </Reveal>
 
+      {/* ── 02 · CATÉGORIES ── */}
+      <section style={{ paddingTop: "clamp(48px,7vw,80px)", paddingBottom: "clamp(48px,7vw,80px)", background: "rgba(26,16,8,0.025)" }}>
+        <div className="container-page">
+          <div style={{ display: "flex", alignItems: "flex-end", gap: "clamp(14px,2.5vw,22px)", marginBottom: "clamp(28px,4vw,40px)" }}>
+            <span style={{ fontFamily: "Georgia,serif", fontSize: "clamp(60px,10vw,100px)", fontWeight: 900, color: "transparent", WebkitTextStroke: "1.5px rgba(217,119,6,0.18)", lineHeight: 0.85, letterSpacing: "-0.04em", flexShrink: 0, userSelect: "none" }} aria-hidden>02</span>
+            <div style={{ flex: 1 }}>
+              <p style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "0.28em", textTransform: "uppercase", color: "#d97706", margin: "0 0 6px" }}>Catalogue</p>
+              <h2 style={{ fontFamily: "Georgia,'Times New Roman',serif", fontSize: "clamp(22px,3.5vw,44px)", fontWeight: 700, letterSpacing: "-0.02em", color: "#1a1008", margin: 0, lineHeight: 1.1 }}>Explorer par catégorie</h2>
+            </div>
+            <Link href="/catalogue" className="hidden sm:inline-flex btn-hero-outline" style={{ flexShrink: 0 }}>Catalogue</Link>
+          </div>
+          <CategoriesMarquee categories={categories} />
+        </div>
+      </section>
+
+      {/* Bannières admin */}
+      {topBanners.filter(b => b.image_url || b.title).length > 0 && (
+        <div style={{ marginTop: "0" }}>
+          <BannerSlider banners={topBanners.filter(b => b.image_url || b.title)} />
+        </div>
+      )}
+
+      {/* ── FEATURES ── */}
+      {features?.enabled && (
+        <Reveal as="section" className="container-page" style={{ paddingTop: "clamp(48px,7vw,72px)", paddingBottom: "clamp(48px,7vw,72px)" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            {(features.items || []).map((item: any) => {
+              const Icon = ICON_MAP[item.icon] || Package;
+              return (
+                <div key={item.title} className="card card-hover px-4 py-3 flex items-center gap-3" style={{ borderColor: "rgba(217,119,6,0.15)" }}>
+                  <div className="rounded-lg bg-gradient-to-br from-accent/15 to-accent/5 p-2 text-accent ring-1 ring-accent/15 shrink-0">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-brand-950 text-sm">{item.title}</p>
+                    <p className="text-xs text-brand-600 truncate">{item.text}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Reveal>
+      )}
+
+      {/* ── 03 · MARQUES ── */}
       {brands.length > 0 && (
-        <section className="py-14" style={{ borderTop: "1px solid rgba(217,119,6,0.10)", borderBottom: "1px solid rgba(217,119,6,0.10)" }}>
-          <div className="container-page text-center mb-10">
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-accent mb-3">Marques</p>
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-brand-950 tracking-tight">
-              Les grandes marques, à portée de main.
-            </h2>
-            <p className="mt-3 text-sm text-brand-600">Originaux, compatibles et garantis dans la sous région.</p>
+        <section style={{ paddingTop: "clamp(48px,7vw,80px)", paddingBottom: "clamp(48px,7vw,80px)", borderTop: "1px solid rgba(217,119,6,0.09)", borderBottom: "1px solid rgba(217,119,6,0.09)" }}>
+          <div className="container-page" style={{ marginBottom: "clamp(28px,4vw,40px)" }}>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: "clamp(14px,2.5vw,22px)" }}>
+              <span style={{ fontFamily: "Georgia,serif", fontSize: "clamp(60px,10vw,100px)", fontWeight: 900, color: "transparent", WebkitTextStroke: "1.5px rgba(217,119,6,0.18)", lineHeight: 0.85, letterSpacing: "-0.04em", flexShrink: 0, userSelect: "none" }} aria-hidden>03</span>
+              <div>
+                <p style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "0.28em", textTransform: "uppercase", color: "#d97706", margin: "0 0 6px" }}>Marques</p>
+                <h2 style={{ fontFamily: "Georgia,'Times New Roman',serif", fontSize: "clamp(22px,3.5vw,44px)", fontWeight: 700, letterSpacing: "-0.02em", color: "#1a1008", margin: 0, lineHeight: 1.1 }}>Les grandes marques, à portée de main.</h2>
+              </div>
+            </div>
           </div>
           <div style={{ position: "relative" }}>
             <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "60px", background: "linear-gradient(to right, rgb(250,248,245), transparent)", zIndex: 1, pointerEvents: "none" }} />
             <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "60px", background: "linear-gradient(to left, rgb(250,248,245), transparent)", zIndex: 1, pointerEvents: "none" }} />
-            <style>{`.brands-scroll::-webkit-scrollbar { display: none; }`}</style>
-            <div className="brands-scroll" style={{ display: "flex", alignItems: "center", gap: "clamp(32px, 5vw, 64px)", overflowX: "auto", scrollbarWidth: "none", padding: "8px 60px", WebkitOverflowScrolling: "touch" as any }}>
+            <style>{`.brands-scroll::-webkit-scrollbar{display:none}`}</style>
+            <div className="brands-scroll" style={{ display: "flex", alignItems: "center", gap: "clamp(32px,5vw,64px)", overflowX: "auto", scrollbarWidth: "none", padding: "8px 60px", WebkitOverflowScrolling: "touch" as any }}>
               {brands.map((b) => (
                 <div key={b.id} style={{ flexShrink: 0 }}>
                   <BrandLogo name={b.name} logo_url={b.logo_url} />

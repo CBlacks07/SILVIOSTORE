@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { Sparkles, Zap, Shield } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
 
 const pillars = [
   {
@@ -31,12 +31,9 @@ const pillars = [
   },
 ];
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
 export function WhySilvioStore() {
   return (
     <section className="bg-brand-950 text-white py-20 overflow-hidden relative">
-      {/* Subtle backdrop accent */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
@@ -47,13 +44,7 @@ export function WhySilvioStore() {
       />
 
       <div className="container-page relative">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, ease }}
-        >
+        <Reveal className="text-center mb-16">
           <p className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-4">
             Notre engagement
           </p>
@@ -61,46 +52,76 @@ export function WhySilvioStore() {
             Trois raisons de choisir{" "}
             <span style={{ color: "#d97706" }}>SILVIO STORE</span>
           </h2>
-        </motion.div>
+        </Reveal>
 
         <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
           {pillars.map((p, i) => (
-            <motion.div
-              key={p.word}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.6, ease, delay: i * 0.15 }}
-              className="group relative rounded-2xl border border-white/10 bg-white/[0.04] p-8 lg:p-10 hover:bg-white/[0.07] hover:border-white/20 transition-all duration-300 hover:-translate-y-1 backdrop-blur-sm overflow-hidden flex flex-col"
-            >
-              {/* Icône */}
-              <div className="mb-5 flex items-center gap-3">
-                <div className="h-11 w-11 rounded-xl grid place-items-center shrink-0"
-                  style={{ background: p.color === "#ffffff" ? "rgba(255,255,255,0.10)" : "rgba(217,119,6,0.20)" }}>
-                  <p.icon className="h-5 w-5" style={{ color: p.color }} />
+            <Reveal key={p.word} delay={i * 0.12}>
+              <div className="group relative rounded-2xl border border-white/10 bg-white/[0.04] p-8 lg:p-10 hover:bg-white/[0.07] hover:border-white/20 transition-all duration-300 hover:-translate-y-1 backdrop-blur-sm overflow-hidden flex flex-col h-full">
+                <div className="mb-5 flex items-center gap-3">
+                  <div
+                    className="h-11 w-11 rounded-xl grid place-items-center shrink-0"
+                    style={{
+                      background:
+                        p.color === "#ffffff"
+                          ? "rgba(255,255,255,0.10)"
+                          : "rgba(217,119,6,0.20)",
+                    }}
+                  >
+                    <p.icon className="h-5 w-5" style={{ color: p.color }} />
+                  </div>
+                  <div
+                    className="text-[5rem] leading-none font-black tracking-tighter select-none"
+                    style={{
+                      color: "transparent",
+                      WebkitTextStroke: `1.5px ${
+                        p.color === "#ffffff"
+                          ? "rgba(255,255,255,0.25)"
+                          : "rgba(217,119,6,0.45)"
+                      }`,
+                      fontFamily: "var(--font-inter),Inter,system-ui,sans-serif",
+                    }}
+                    aria-hidden
+                  >
+                    0{i + 1}
+                  </div>
                 </div>
-                <div className="text-[5rem] leading-none font-black tracking-tighter select-none"
-                  style={{ color: "transparent", WebkitTextStroke: `1.5px ${p.color === "#ffffff" ? "rgba(255,255,255,0.25)" : "rgba(217,119,6,0.45)"}`, fontFamily: "var(--font-inter), Inter, system-ui, sans-serif" }}
-                  aria-hidden>
-                  0{i + 1}
-                </div>
+
+                <h3
+                  className="font-display text-3xl md:text-4xl font-black mb-3 tracking-tighter"
+                  style={{ color: p.color }}
+                >
+                  {p.word}
+                </h3>
+
+                <div
+                  className="mb-4 h-[2px] w-12 rounded-full transition-all duration-300 group-hover:w-20"
+                  style={{
+                    background:
+                      p.color === "#ffffff"
+                        ? "rgba(255,255,255,0.6)"
+                        : "#d97706",
+                  }}
+                />
+
+                <p className="text-white/75 leading-relaxed text-[15px] flex-1">
+                  {p.description}
+                </p>
+
+                <Link
+                  href={p.href}
+                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold transition-colors hover:gap-3"
+                  style={{
+                    color:
+                      p.color === "#ffffff"
+                        ? "rgba(255,255,255,0.55)"
+                        : "rgba(217,119,6,0.75)",
+                  }}
+                >
+                  Découvrir →
+                </Link>
               </div>
-
-              <h3 className="font-display text-3xl md:text-4xl font-black mb-3 tracking-tighter" style={{ color: p.color }}>
-                {p.word}
-              </h3>
-
-              <div className="mb-4 h-[2px] w-12 rounded-full transition-all duration-300 group-hover:w-20"
-                style={{ background: p.color === "#ffffff" ? "rgba(255,255,255,0.6)" : "#d97706" }} />
-
-              <p className="text-white/75 leading-relaxed text-[15px] flex-1">{p.description}</p>
-
-              <Link href={p.href}
-                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold transition-colors"
-                style={{ color: p.color === "#ffffff" ? "rgba(255,255,255,0.55)" : "rgba(217,119,6,0.75)" }}>
-                Découvrir →
-              </Link>
-            </motion.div>
+            </Reveal>
           ))}
         </div>
       </div>
