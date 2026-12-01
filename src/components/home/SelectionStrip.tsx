@@ -1,6 +1,5 @@
-"use client";
-
 import Link from "next/link";
+import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
 
 type Product = {
@@ -13,124 +12,108 @@ type Product = {
   brand?: string | null;
 };
 
-const ROTATIONS = [-3, 2, -2, 3, -1.5, 2.5, -3, 1.5, -2.5, 3];
-
 export function SelectionStrip({ products }: { products: Product[] }) {
-  // Duplicate for seamless infinite loop
-  const items = [...products, ...products];
+  if (!products.length) return null;
 
   return (
-    <div style={{ position: "relative", paddingTop: "32px", paddingBottom: "40px" }}>
-      {/* Fade edges */}
-      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to right, rgb(250,248,245), transparent)", zIndex: 2, pointerEvents: "none" }} />
-      <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to left, rgb(250,248,245), transparent)", zIndex: 2, pointerEvents: "none" }} />
-
-      <style>{`
-        @keyframes strip-scroll {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-        .strip-wrap {
-          overflow: hidden;
-        }
-        .strip-track {
-          display: flex;
-          gap: 20px;
-          padding: 8px 40px;
-          width: max-content;
-          animation: strip-scroll 40s linear infinite;
-          will-change: transform;
-        }
-        .strip-wrap:hover .strip-track {
-          animation-play-state: paused;
-        }
-        .strip-card {
-          transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease;
-          flex-shrink: 0;
-        }
-        .strip-card:hover {
-          transform: rotate(0deg) scale(1.07) translateY(-10px) !important;
-          z-index: 10;
-          box-shadow: 0 20px 48px rgba(0,0,0,0.22) !important;
-        }
-        .strip-card:hover .strip-overlay { opacity: 1 !important; }
-        @media (prefers-reduced-motion: reduce) {
-          .strip-track { animation: none; }
-        }
-      `}</style>
-
-      <div className="strip-wrap">
-        <div className="strip-track">
-          {items.map((p, i) => {
-            const rot = ROTATIONS[i % ROTATIONS.length];
-            const img = p.images?.[0];
-            const discount = p.compare_at_price && p.compare_at_price > p.price
+    <div style={{ position: "relative" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 48, background: "linear-gradient(to right, #faf8f5, transparent)", zIndex: 1, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 48, background: "linear-gradient(to left,  #faf8f5, transparent)", zIndex: 1, pointerEvents: "none" }} />
+      <style>{`.feat-scroll::-webkit-scrollbar{display:none}`}</style>
+      <div
+        className="feat-scroll"
+        style={{
+          display: "flex",
+          gap: 14,
+          overflowX: "auto",
+          scrollbarWidth: "none",
+          scrollSnapType: "x mandatory",
+          WebkitOverflowScrolling: "touch" as any,
+          padding: "6px 48px 16px",
+        }}
+      >
+        {products.map((p, i) => {
+          const img = p.images?.[0];
+          const discount =
+            p.compare_at_price && p.compare_at_price > p.price
               ? Math.round(((p.compare_at_price - p.price) / p.compare_at_price) * 100)
               : null;
 
-            return (
-              <Link
-                key={p.id + "-" + i}
-                href={"/produit/" + p.slug}
-                className="strip-card"
-                draggable={false}
-                style={{
-                  transform: `rotate(${rot}deg)`,
-                  display: "block",
-                  textDecoration: "none",
-                  width: "clamp(155px, 17vw, 210px)",
-                  borderRadius: "16px",
-                  overflow: "hidden",
-                  boxShadow: "0 8px 32px rgba(0,0,0,0.13)",
-                  position: "relative",
-                }}
-              >
-                <div style={{ height: "clamp(190px, 21vw, 270px)", background: "rgb(248,248,250)", overflow: "hidden", position: "relative" }}>
-                  {img ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={img}
-                      alt={p.name}
-                      loading="lazy"
-                      decoding="async"
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
-                  ) : (
-                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", color: "#9ca3af" }}>
-                      Aucune image
-                    </div>
-                  )}
-                  {discount && (
-                    <span style={{ position: "absolute", top: "10px", left: "10px", background: "#d97706", color: "#fff", fontSize: "10px", fontWeight: 800, padding: "3px 8px", borderRadius: "999px" }}>
-                      -{discount}%
+          return (
+            <Link
+              key={p.id}
+              href={"/produit/" + p.slug}
+              className="group"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flexShrink: 0,
+                width: "clamp(190px,22vw,260px)",
+                scrollSnapAlign: "start",
+                borderRadius: 10,
+                overflow: "hidden",
+                background: "#fff",
+                boxShadow: "0 2px 10px rgba(0,0,0,0.07)",
+                textDecoration: "none",
+                transition: "box-shadow 0.25s ease, transform 0.25s ease",
+              }}
+              onMouseOver={e => {
+                (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 28px rgba(0,0,0,0.13)";
+                (e.currentTarget as HTMLElement).style.transform = "translateY(-3px)";
+              }}
+              onMouseOut={e => {
+                (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 10px rgba(0,0,0,0.07)";
+                (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+              }}
+            >
+              {/* Image */}
+              <div style={{ position: "relative", height: "clamp(190px,22vw,280px)", background: "#f5f3f0", overflow: "hidden", flexShrink: 0 }}>
+                {img ? (
+                  <Image
+                    src={img}
+                    alt={p.name}
+                    fill
+                    sizes="(min-width:1024px) 20vw, (min-width:640px) 30vw, 55vw"
+                    priority={i < 3}
+                    style={{ objectFit: "cover", transition: "transform 0.45s ease" }}
+                    className="group-hover:scale-105"
+                  />
+                ) : (
+                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "#9ca3af" }}>
+                    Aucune image
+                  </div>
+                )}
+                {discount && (
+                  <span style={{ position: "absolute", top: 10, left: 10, background: "#d97706", color: "#fff", fontSize: 10, fontWeight: 800, padding: "3px 8px", borderRadius: 999 }}>
+                    -{discount}%
+                  </span>
+                )}
+              </div>
+
+              {/* Info */}
+              <div style={{ padding: "11px 13px 13px", flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
+                {p.brand && (
+                  <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#d97706", margin: 0 }}>
+                    {p.brand}
+                  </p>
+                )}
+                <p style={{ fontSize: 12, fontWeight: 700, color: "#1a1008", margin: 0, lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as any, overflow: "hidden" }}>
+                  {p.name}
+                </p>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 7, marginTop: 4 }}>
+                  <span style={{ fontSize: 14, fontWeight: 900, color: "#1a1008", fontVariantNumeric: "tabular-nums" }}>
+                    {formatPrice(p.price)}
+                  </span>
+                  {p.compare_at_price && p.compare_at_price > p.price && (
+                    <span style={{ fontSize: 10, fontWeight: 500, color: "#9ca3af", textDecoration: "line-through", fontVariantNumeric: "tabular-nums" }}>
+                      {formatPrice(p.compare_at_price)}
                     </span>
                   )}
                 </div>
-
-                {/* Hover info overlay */}
-                <div className="strip-overlay" style={{
-                  position: "absolute", bottom: 0, left: 0, right: 0,
-                  background: "linear-gradient(to top, rgba(26,16,8,0.93) 0%, rgba(26,16,8,0.60) 60%, transparent 100%)",
-                  padding: "24px 14px 56px",
-                  opacity: 0,
-                  transition: "opacity 0.28s ease",
-                  pointerEvents: "none",
-                }}>
-                  <p style={{ fontSize: "12px", fontWeight: 700, color: "#fff", margin: "0 0 3px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</p>
-                  <p style={{ fontSize: "13px", fontWeight: 800, color: "#d97706", margin: 0 }}>{formatPrice(p.price)}</p>
-                </div>
-
-                {/* Bottom label */}
-                <div style={{ background: "#fff", padding: "10px 14px" }}>
-                  <p style={{ fontSize: "10px", color: "#9ca3af", margin: "0 0 2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>
-                    {p.brand || "SILVIO STORE"}
-                  </p>
-                  <p style={{ fontSize: "13px", fontWeight: 800, color: "#1a1008", margin: 0 }}>{formatPrice(p.price)}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

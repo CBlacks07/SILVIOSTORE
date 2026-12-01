@@ -20,7 +20,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   MapPin, Clock, Award, Shield, Sparkles,
 };
 
-const SelectionStrip = lazy(() => import("@/components/home/SelectionStrip").then(m => ({ default: m.SelectionStrip })), { ssr: false, loading: () => <div className="h-72 rounded-2xl skeleton-shimmer" /> });
+import { SelectionStrip } from "@/components/home/SelectionStrip";
 const BannerSlider   = lazy(() => import("@/components/ui/BannerSlider").then(m => ({ default: m.BannerSlider })), { ssr: false, loading: () => <div className="h-48 sm:h-64 rounded-2xl skeleton-shimmer" /> });
 const BrandLogo      = lazy(() => import("@/components/home/BrandLogo").then(m => ({ default: m.BrandLogo })), { ssr: false });
 const WhySilvioStore = lazy(() => import("@/components/home/WhySilvioStore").then(m => ({ default: m.WhySilvioStore })), { ssr: false, loading: () => <div className="h-40 rounded-2xl skeleton-shimmer" /> });
@@ -30,7 +30,7 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   const [featured, categories, hero, cta, topBanners, brands, features, testimonials, midBanners] = await Promise.all([
-    getFeaturedProducts(8),
+    getFeaturedProducts(6),
     sql<Pick<Category, "slug" | "name">[]>`
       select slug, name from categories
       order by
