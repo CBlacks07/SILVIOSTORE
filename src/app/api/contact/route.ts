@@ -15,6 +15,16 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
 
+  // Anti-robot. Le champ piège rempli : réponse de succès, rien n'est envoyé (le robot ne sait pas qu'il est repéré).
+  if (body.website) return NextResponse.json({ ok: true });
+  const openedFor = Date.now() - Number(body.t);
+  if (!Number.isFinite(openedFor) || openedFor > 2 * 24 * 3600 * 1000) {
+    return NextResponse.json({ error: "Rechargez la page puis réessayez." }, { status: 400 });
+  }
+  if (openedFor < 5000) {
+    return NextResponse.json({ error: "Merci de patienter quelques secondes avant d'envoyer, puis réessayez." }, { status: 400 });
+  }
+
   const name    = String(body.name    ?? "").trim().slice(0, 100);
   const email   = String(body.email   ?? "").trim().slice(0, 200);
   const subject = String(body.subject ?? "").trim().slice(0, 200);

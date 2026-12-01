@@ -11,7 +11,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { email, source } = await req.json();
+    const { email, source, website, t } = await req.json();
+    // Anti-robot : champ piège rempli, ou envoi moins de 2 s après l'affichage de la fenêtre. Réponse de succès, rien n'est enregistré.
+    if (website || !Number.isFinite(Number(t)) || Date.now() - Number(t) < 2000) {
+      return NextResponse.json({ ok: true });
+    }
     if (!email || typeof email !== "string") {
       return NextResponse.json({ ok: false, error: "Email requis" }, { status: 400 });
     }

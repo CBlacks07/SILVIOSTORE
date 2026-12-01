@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 
 export function ContactForm() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  // Anti-robot : un champ invisible que seul un programme remplit, et l'heure d'ouverture du formulaire (un humain met plus de 5 s).
+  const [trap, setTrap] = useState("");
+  const openedAt = useRef(Date.now());
 
   function update(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }));
@@ -21,7 +24,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, website: trap, t: openedAt.current }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -30,6 +33,7 @@ export function ContactForm() {
       } else {
         setStatus("success");
         setForm({ name: "", email: "", subject: "", message: "" });
+        openedAt.current = Date.now();
       }
     } catch {
       setErrorMsg("Impossible d'envoyer. Vérifiez votre connexion.");
@@ -119,6 +123,10 @@ export function ContactForm() {
           ) : "Envoyer le message"}
         </button>
         <p className="text-xs text-brand-500">Réponse sous 24h.</p>
+      </div>
+      {/* piège à robots : voir plus haut */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+        <label>Site web<input tabIndex={-1} autoComplete="off" value={trap} onChange={e => setTrap(e.target.value)} /></label>
       </div>
     </form>
   );

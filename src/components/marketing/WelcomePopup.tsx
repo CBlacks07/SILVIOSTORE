@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, Gift, Mail, Loader2, Check } from "lucide-react";
 import type { MarketingSettings } from "@/lib/types";
 
@@ -13,10 +13,13 @@ export function WelcomePopup({ config }: Props) {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  // Anti-robot : champ invisible + heure d'affichage de la fenêtre.
+  const [trap, setTrap] = useState("");
+  const shownAt = useRef(0);
 
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) return;
-    const t = setTimeout(() => setVisible(true), (config.delay_seconds ?? 4) * 1000);
+    const t = setTimeout(() => { shownAt.current = Date.now(); setVisible(true); }, (config.delay_seconds ?? 4) * 1000);
     return () => clearTimeout(t);
   }, [config.delay_seconds]);
 
@@ -33,7 +36,7 @@ export function WelcomePopup({ config }: Props) {
       await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source: "welcome_popup" })
+        body: JSON.stringify({ email: email.trim(), source: "welcome_popup", website: trap, t: shownAt.current })
       });
     } catch {
       // silent — newsletter storage is best-effort
@@ -69,6 +72,9 @@ export function WelcomePopup({ config }: Props) {
               <h2 style={{ fontFamily: "var(--font-playfair),Georgia,serif", fontSize: "clamp(22px,5vw,28px)", fontWeight: 700, color: "#fff", lineHeight: 1.2, margin: "0 0 10px" }}>{config.title}</h2>
               <p style={{ fontSize: "14px", color: "rgba(253,230,138,0.80)", lineHeight: 1.6, marginBottom: "24px" }}>{config.description}</p>
               <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                  <label>Site web<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label>
+                </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(217,119,6,0.25)", borderRadius: "10px", padding: "12px 16px" }}>
                   <Mail size={16} color="rgba(253,230,138,0.60)" />
                   <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" required style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#fff", fontSize: "14px" }} />
