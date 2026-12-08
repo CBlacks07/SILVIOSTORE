@@ -11,6 +11,7 @@ import { CompareBar } from "@/components/product/CompareBar";
 import { CartToast } from "@/components/cart/CartToast";
 import { FontLoader } from "@/components/layout/FontLoader";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { FestiveSnow } from "@/components/ui/FestiveSnow";
 import "./globals.css";
 import "./theme.css";
 import "./typography.css";
@@ -145,6 +146,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <BackToTop />
         <CompareBar />
         <MarketingProvider settings={marketing} />
+        <FestiveSnow />
       </body>
     </html>
   );
