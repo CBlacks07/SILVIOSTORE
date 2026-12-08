@@ -111,11 +111,12 @@ export function FestiveSnow() {
         }}
       >
         <span style={{ animation: "star-spin 4s ease-in-out infinite", display: "inline-block" }}>✦</span>
-        <span>Fêtes de fin d&apos;année · Livraison dans toute la sous région</span>
+        <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: "0.18em" }}>Joyeuses Fêtes</span>
+        <span style={{ animation: "star-spin 4s ease-in-out infinite 1.5s", display: "inline-block" }}>❄</span>
+        <span style={{ opacity: 0.7 }}>SILVIO STORE vous souhaite de belles fêtes de fin d&apos;année</span>
+        <span style={{ animation: "star-spin 4s ease-in-out infinite 3s", display: "inline-block" }}>❄</span>
+        <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: "0.18em" }}>Meilleurs Vœux</span>
         <span style={{ animation: "star-spin 4s ease-in-out infinite 2s", display: "inline-block" }}>✦</span>
-        <span style={{ opacity: 0.6, margin: "0 4px" }}>·</span>
-        <span>Commandez avant le 23 décembre</span>
-        <span style={{ animation: "star-spin 4s ease-in-out infinite 1s", display: "inline-block" }}>✦</span>
       </div>
     </>
   );
