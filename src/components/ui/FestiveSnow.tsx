@@ -54,10 +54,6 @@ export function FestiveSnow() {
           z-index: 9998;
           animation: snowfall linear infinite, sway ease-in-out infinite;
         }
-        @keyframes festive-banner-in {
-          from { transform: translateY(-100%); }
-          to   { transform: translateY(0); }
-        }
         @keyframes banner-shimmer {
           0%, 100% { background-position: 0% 50%; }
           50% { background-position: 100% 50%; }
@@ -66,6 +62,19 @@ export function FestiveSnow() {
           from { transform: rotate(0deg) scale(1); }
           50%  { transform: rotate(180deg) scale(1.3); }
           to   { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes ticker {
+          from { transform: translateX(0); }
+          to   { transform: translateX(-50%); }
+        }
+        .festive-ticker-track {
+          display: flex;
+          width: max-content;
+          animation: ticker 22s linear infinite;
+          white-space: nowrap;
+        }
+        .festive-ticker-track:hover {
+          animation-play-state: paused;
         }
       `}} />
 
@@ -86,7 +95,7 @@ export function FestiveSnow() {
         />
       ))}
 
-      {/* Festive banner */}
+      {/* Festive ticker banner */}
       <div
         style={{
           position: "fixed",
@@ -97,26 +106,30 @@ export function FestiveSnow() {
           background: "linear-gradient(90deg, #1a1008, #7c2d12, #d97706, #7c2d12, #1a1008)",
           backgroundSize: "300% 100%",
           animation: "banner-shimmer 6s ease infinite",
-          padding: "7px 16px",
+          overflow: "hidden",
+          height: 32,
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
-          gap: 10,
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
-          color: "#fde68a",
           boxShadow: "0 -2px 16px rgba(217,119,6,0.30)",
         }}
       >
-        <span style={{ animation: "star-spin 4s ease-in-out infinite", display: "inline-block" }}>✦</span>
-        <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: "0.18em" }}>Joyeuses Fêtes</span>
-        <span style={{ animation: "star-spin 4s ease-in-out infinite 1.5s", display: "inline-block" }}>❄</span>
-        <span style={{ opacity: 0.7 }}>SILVIO STORE vous souhaite de belles fêtes de fin d&apos;année</span>
-        <span style={{ animation: "star-spin 4s ease-in-out infinite 3s", display: "inline-block" }}>❄</span>
-        <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: "0.18em" }}>Meilleurs Vœux</span>
-        <span style={{ animation: "star-spin 4s ease-in-out infinite 2s", display: "inline-block" }}>✦</span>
+        {/* Track duplicated for seamless loop */}
+        <div className="festive-ticker-track" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#fde68a", alignItems: "center", gap: 20 }}>
+          {[0, 1].map(copy => (
+            <span key={copy} style={{ display: "inline-flex", alignItems: "center", gap: 20, paddingRight: 60 }}>
+              <span style={{ animation: "star-spin 4s ease-in-out infinite", display: "inline-block" }}>✦</span>
+              <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.2em" }}>Joyeuses Fêtes</span>
+              <span style={{ animation: "star-spin 4s ease-in-out infinite 1s", display: "inline-block" }}>❄</span>
+              <span style={{ opacity: 0.85 }}>SILVIO STORE vous souhaite de belles fêtes de fin d&apos;année</span>
+              <span style={{ animation: "star-spin 4s ease-in-out infinite 2s", display: "inline-block" }}>❄</span>
+              <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.2em" }}>Meilleurs Vœux</span>
+              <span style={{ animation: "star-spin 4s ease-in-out infinite 3s", display: "inline-block" }}>✦</span>
+              <span style={{ opacity: 0.5 }}>·</span>
+              <span>Livraison dans toute la sous région</span>
+              <span style={{ animation: "star-spin 4s ease-in-out infinite 0.5s", display: "inline-block" }}>✦</span>
+            </span>
+          ))}
+        </div>
       </div>
     </>
   );
